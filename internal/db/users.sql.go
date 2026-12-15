@@ -62,12 +62,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (GetUserByEm
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT username, email
+SELECT id, username, email
 FROM users
 WHERE id = $1
 `
 
 type GetUserByIDRow struct {
+	ID       pgtype.UUID
 	Username string
 	Email    string
 }
@@ -75,17 +76,18 @@ type GetUserByIDRow struct {
 func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (GetUserByIDRow, error) {
 	row := q.db.QueryRow(ctx, getUserByID, id)
 	var i GetUserByIDRow
-	err := row.Scan(&i.Username, &i.Email)
+	err := row.Scan(&i.ID, &i.Username, &i.Email)
 	return i, err
 }
 
 const getUserByUsername = `-- name: GetUserByUsername :one
-SELECT username, email
+SELECT id, username, email
 FROM users
 WHERE username = $1
 `
 
 type GetUserByUsernameRow struct {
+	ID       pgtype.UUID
 	Username string
 	Email    string
 }
@@ -93,6 +95,6 @@ type GetUserByUsernameRow struct {
 func (q *Queries) GetUserByUsername(ctx context.Context, username string) (GetUserByUsernameRow, error) {
 	row := q.db.QueryRow(ctx, getUserByUsername, username)
 	var i GetUserByUsernameRow
-	err := row.Scan(&i.Username, &i.Email)
+	err := row.Scan(&i.ID, &i.Username, &i.Email)
 	return i, err
 }

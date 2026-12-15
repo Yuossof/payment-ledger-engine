@@ -4,12 +4,12 @@ VALUES ($1, $2, $3)
 RETURNING id, username, email;
 
 -- name: GetUserByID :one
-SELECT username, email
+SELECT id, username, email
 FROM users
 WHERE id = $1;
 
 -- name: GetUserByUsername :one
-SELECT username, email
+SELECT id, username, email
 FROM users
 WHERE username = $1;
 

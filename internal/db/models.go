@@ -9,11 +9,12 @@ import (
 )
 
 type Account struct {
-	ID        pgtype.UUID
-	OwnerID   pgtype.UUID
-	Currency  string
-	Balance   int64
-	CreatedAt pgtype.Timestamptz
+	ID          pgtype.UUID
+	AccountName string
+	OwnerID     pgtype.UUID
+	Currency    string
+	Balance     int64
+	CreatedAt   pgtype.Timestamptz
 }
 
 type Entry struct {

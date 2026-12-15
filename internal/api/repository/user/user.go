@@ -4,13 +4,12 @@ import (
 	"context"
 	"errors"
 
+	"github.com/Yuossof/internal/api/repository"
 	"github.com/Yuossof/internal/db"
 	"github.com/Yuossof/internal/domain/entity"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
-
-var ErrNotFound = errors.New("user not found")
 
 type Repository struct {
 	queries *db.Queries
@@ -43,7 +42,7 @@ func (r *Repository) GetByEmail(ctx context.Context, email string) (*entity.User
 	row, err := r.queries.GetUserByEmail(ctx, email)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, "", ErrNotFound
+			return nil, "", repository.ErrNotFound
 		}
 		return nil, "", err
 	}
@@ -57,4 +56,20 @@ func (r *Repository) GetByEmail(ctx context.Context, email string) (*entity.User
 		Username: row.Username,
 		Email:    row.Email,
 	}, row.PasswordHash, nil
+}
+
+func (r *Repository) GetByUsername(ctx context.Context, username string) (*entity.User, error) {
+	row, err := r.queries.GetUserByUsername(ctx, username)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, repository.ErrNotFound
+		}
+		return nil, err
+	}
+
+	return &entity.User{
+		ID:       uuid.UUID(row.ID.Bytes),
+		Username: row.Username,
+		Email:    row.Email,
+	}, nil
 }

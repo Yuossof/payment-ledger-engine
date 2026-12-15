@@ -9,6 +9,7 @@ import (
 	"github.com/Yuossof/internal/api/http/request"
 	"github.com/Yuossof/internal/api/http/response"
 	"github.com/Yuossof/internal/api/usecase/auth"
+	"github.com/Yuossof/internal/domain"
 	"github.com/Yuossof/internal/pkg/token"
 	"github.com/Yuossof/internal/validation"
 	"github.com/go-playground/validator/v10"
@@ -60,7 +61,18 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user, err := h.Usecase.Register(r.Context(), req.Username, req.Email, req.Password)
+
 	if err != nil {
+		if errors.Is(err, domain.ErrUsernameAlreadyExists) {
+			response.Fail(
+				w,
+				http.StatusConflict,
+				"username_taken",
+				"Username is already taken",
+				nil,
+			)
+			return
+		}
 		response.Fail(w, http.StatusBadRequest, "registration_failed", "Failed to register", nil)
 		return
 	}

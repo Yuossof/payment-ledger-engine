@@ -12,21 +12,23 @@ import (
 )
 
 const createAccount = `-- name: CreateAccount :one
-INSERT INTO accounts (owner_id, currency)
-VALUES ($1, $2)
-RETURNING id, owner_id, currency, balance, created_at
+INSERT INTO accounts (account_name, owner_id, currency)
+VALUES ($1, $2, $3)
+RETURNING id, account_name, owner_id, currency, balance, created_at
 `
 
 type CreateAccountParams struct {
-	OwnerID  pgtype.UUID
-	Currency string
+	AccountName string
+	OwnerID     pgtype.UUID
+	Currency    string
 }
 
 func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (Account, error) {
-	row := q.db.QueryRow(ctx, createAccount, arg.OwnerID, arg.Currency)
+	row := q.db.QueryRow(ctx, createAccount, arg.AccountName, arg.OwnerID, arg.Currency)
 	var i Account
 	err := row.Scan(
 		&i.ID,
+		&i.AccountName,
 		&i.OwnerID,
 		&i.Currency,
 		&i.Balance,
@@ -36,7 +38,7 @@ func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (A
 }
 
 const getAccountByID = `-- name: GetAccountByID :one
-SELECT id, owner_id, currency, balance, created_at FROM accounts WHERE id = $1
+SELECT id, account_name, owner_id, currency, balance, created_at FROM accounts WHERE id = $1
 `
 
 func (q *Queries) GetAccountByID(ctx context.Context, id pgtype.UUID) (Account, error) {
@@ -44,6 +46,7 @@ func (q *Queries) GetAccountByID(ctx context.Context, id pgtype.UUID) (Account, 
 	var i Account
 	err := row.Scan(
 		&i.ID,
+		&i.AccountName,
 		&i.OwnerID,
 		&i.Currency,
 		&i.Balance,
@@ -53,7 +56,7 @@ func (q *Queries) GetAccountByID(ctx context.Context, id pgtype.UUID) (Account, 
 }
 
 const getAccountsByOwnerID = `-- name: GetAccountsByOwnerID :many
-SELECT id, owner_id, currency, balance, created_at FROM accounts WHERE owner_id = $1
+SELECT id, account_name, owner_id, currency, balance, created_at FROM accounts WHERE owner_id = $1
 ORDER BY created_at DESC
 `
 
@@ -68,6 +71,7 @@ func (q *Queries) GetAccountsByOwnerID(ctx context.Context, ownerID pgtype.UUID)
 		var i Account
 		if err := rows.Scan(
 			&i.ID,
+			&i.AccountName,
 			&i.OwnerID,
 			&i.Currency,
 			&i.Balance,
