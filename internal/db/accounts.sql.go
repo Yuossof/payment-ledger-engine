@@ -11,6 +11,24 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const addBalance = `-- name: AddBalance :execrows
+UPDATE accounts SET balance = balance + $1
+WHERE id = $2
+`
+
+type AddBalanceParams struct {
+	Balance int64
+	ID      pgtype.UUID
+}
+
+func (q *Queries) AddBalance(ctx context.Context, arg AddBalanceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, addBalance, arg.Balance, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const createAccount = `-- name: CreateAccount :one
 INSERT INTO accounts (account_name, owner_id, currency)
 VALUES ($1, $2, $3)
@@ -35,6 +53,24 @@ func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (A
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const deductBalance = `-- name: DeductBalance :execrows
+UPDATE accounts SET balance = balance - $1
+WHERE id = $2 AND balance >= $1
+`
+
+type DeductBalanceParams struct {
+	Balance int64
+	ID      pgtype.UUID
+}
+
+func (q *Queries) DeductBalance(ctx context.Context, arg DeductBalanceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deductBalance, arg.Balance, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const getAccountByID = `-- name: GetAccountByID :one

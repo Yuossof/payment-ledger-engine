@@ -26,5 +26,10 @@ func registerRoutes(
 			r.Post("/", handlers.Account.CreateAccount)
 		})
 
+		r.Route("/transfer", func(r chi.Router) {
+			r.Use(middlewares.Authenticate)
+			r.Post("/", handlers.Transfer.CreateTransfer)
+			r.Get("/:id", handlers.Transfer.ListAccountTransfers)
+		})
 	})
 }

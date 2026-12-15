@@ -6,26 +6,25 @@ import (
 )
 
 type Response struct {
-	Success bool        `json:"success"`
-	Message string      `json:"message,omitempty"`
-	Data    interface{} `json:"data,omitempty"`
-	Error   *Error      `json:"error,omitempty"`
+	Success bool   `json:"success"`
+	Message string `json:"message,omitempty"`
+	Data    any    `json:"data,omitempty"`
+	Error   *Error `json:"error,omitempty"`
 }
 
 type Error struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
-	Errors  any    `json:"errors"`
+	Errors  any    `json:"errors,omitempty"`
 }
 
-func JSON(w http.ResponseWriter, status int, data Response) {
+func JSON(w http.ResponseWriter, status int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-
-	json.NewEncoder(w).Encode(data)
+	_ = json.NewEncoder(w).Encode(data)
 }
 
-func Success(w http.ResponseWriter, status int, message string, data interface{}) {
+func Success(w http.ResponseWriter, status int, message string, data any) {
 	JSON(w, status, Response{
 		Success: true,
 		Message: message,
@@ -33,13 +32,13 @@ func Success(w http.ResponseWriter, status int, message string, data interface{}
 	})
 }
 
-func Fail(w http.ResponseWriter, status int, code string, message string, errors interface{}) {
+func Fail(w http.ResponseWriter, status int, code string, message string, details any) {
 	JSON(w, status, Response{
 		Success: false,
 		Error: &Error{
 			Code:    code,
 			Message: message,
-			Errors:  errors,
+			Errors:  details,
 		},
 	})
 }

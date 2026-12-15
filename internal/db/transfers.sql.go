@@ -36,3 +36,64 @@ func (q *Queries) CreateTransfer(ctx context.Context, arg CreateTransferParams) 
 	)
 	return i, err
 }
+
+const getAccountTransfers = `-- name: GetAccountTransfers :many
+SELECT 
+    t.id,
+    t.from_account_id,
+    sender.account_name AS sender_name,
+    t.to_account_id,
+    receiver.account_name AS receiver_name,
+    t.amount,
+    sender.currency,
+    t.status,
+    t.created_at
+FROM 
+    transfers t 
+INNER JOIN accounts sender ON t.from_account_id = sender.id
+INNER JOIN accounts receiver ON t.to_account_id = receiver.id
+WHERE t.from_account_id = $1 OR t.to_account_id = $1
+ORDER BY t.created_at DESC
+`
+
+type GetAccountTransfersRow struct {
+	ID            pgtype.UUID
+	FromAccountID pgtype.UUID
+	SenderName    string
+	ToAccountID   pgtype.UUID
+	ReceiverName  string
+	Amount        int64
+	Currency      string
+	Status        string
+	CreatedAt     pgtype.Timestamptz
+}
+
+func (q *Queries) GetAccountTransfers(ctx context.Context, fromAccountID pgtype.UUID) ([]GetAccountTransfersRow, error) {
+	rows, err := q.db.Query(ctx, getAccountTransfers, fromAccountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetAccountTransfersRow
+	for rows.Next() {
+		var i GetAccountTransfersRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.FromAccountID,
+			&i.SenderName,
+			&i.ToAccountID,
+			&i.ReceiverName,
+			&i.Amount,
+			&i.Currency,
+			&i.Status,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
