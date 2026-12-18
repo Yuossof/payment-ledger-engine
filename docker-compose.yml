@@ -14,6 +14,26 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: payment_engine_rabbitmq
+    restart: always
+    ports:
+      - 5673:5672
+      - 15673:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: joe
+      RABBITMQ_DEFAULT_PASS: 0192
+    # configs:
+    #   - source: rabbitmq-plugins
+    #     target: /etc/rabbitmq/enabled_plugins
+    # volumes:
+    #   - rabbitmq-lib:/var/lib/rabbitmq/
+    #   - rabbitmq-log:/var/log/rabbitmq
 
 volumes:
   pgdata_v18:
+  rabbitmq-lib:
+    driver: local
+  rabbitmq-log:
+    driver: local

@@ -21,12 +21,12 @@ func registerRoutes(
 			r.Post("/refresh", handlers.Auth.Refresh)
 		})
 
-		r.Route("/account", func(r chi.Router) {
+		r.Route("/accounts", func(r chi.Router) {
 			r.Use(middlewares.Authenticate)
 			r.Post("/", handlers.Account.CreateAccount)
 		})
 
-		r.Route("/transfer", func(r chi.Router) {
+		r.Route("/transfers", func(r chi.Router) {
 			r.Use(middlewares.Authenticate)
 			r.Post("/", handlers.Transfer.CreateTransfer)
 			r.Get("/:id", handlers.Transfer.ListAccountTransfers)

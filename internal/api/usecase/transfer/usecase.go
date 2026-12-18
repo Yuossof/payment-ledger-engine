@@ -12,6 +12,12 @@ type Usecase struct {
 	transferRepo *transfer.Repository
 }
 
+func NewUsecase(transferRepo *transfer.Repository) *Usecase {
+	return &Usecase{
+		transferRepo: transferRepo,
+	}
+}
+
 func (uc *Usecase) CreateTransfer(ctx context.Context, data entity.Transfer) error {
 	err := uc.transferRepo.CreateTransfer(ctx, data)
 	if err != nil {

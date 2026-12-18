@@ -11,8 +11,10 @@ type Usecase struct {
 	accountRepo *account.Repository
 }
 
-func NewUsecase() *Usecase {
-	return &Usecase{}
+func NewUsecase(accountReposirtory *account.Repository) *Usecase {
+	return &Usecase{
+		accountRepo: accountReposirtory,
+	}
 }
 
 func (uc *Usecase) CreateAccount(ctx context.Context, userId string, currency string) (db.Account, error) {

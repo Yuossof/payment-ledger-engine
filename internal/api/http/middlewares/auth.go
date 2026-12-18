@@ -30,7 +30,6 @@ func (m *Middlewares) Authenticate(next http.Handler) http.Handler {
 			response.Fail(w, http.StatusBadRequest, "invalid_token", "Invalid token", nil)
 			return
 		}
-
 		ctx := context.WithValue(r.Context(), UserIDKey, userID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})

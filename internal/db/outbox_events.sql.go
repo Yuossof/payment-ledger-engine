@@ -7,6 +7,8 @@ package db
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const createOutboxEvent = `-- name: CreateOutboxEvent :one
@@ -33,4 +35,50 @@ func (q *Queries) CreateOutboxEvent(ctx context.Context, arg CreateOutboxEventPa
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const getOutboxEvents = `-- name: GetOutboxEvents :many
+UPDATE outbox_events
+SET status = 'processing'
+WHERE id IN (
+    SELECT id FROM outbox_events 
+    WHERE status = 'pending'
+     AND next_retry_at <= NOW()
+    ORDER BY created_at ASC
+    LIMIT 10
+    FOR UPDATE SKIP LOCKED
+)
+RETURNING id, event_type, payload, retry_count
+`
+
+type GetOutboxEventsRow struct {
+	ID         pgtype.UUID
+	EventType  string
+	Payload    []byte
+	RetryCount int32
+}
+
+func (q *Queries) GetOutboxEvents(ctx context.Context) ([]GetOutboxEventsRow, error) {
+	rows, err := q.db.Query(ctx, getOutboxEvents)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []GetOutboxEventsRow
+	for rows.Next() {
+		var i GetOutboxEventsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.EventType,
+			&i.Payload,
+			&i.RetryCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

@@ -2,8 +2,13 @@ package account
 
 import (
 	"context"
+	"errors"
+	"math/rand/v2"
+	"strconv"
 
 	"github.com/Yuossof/internal/db"
+	"github.com/Yuossof/internal/domain"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
@@ -24,11 +29,21 @@ func (r *Repository) CreateAccount(ctx context.Context, userId string, currency 
 	}
 
 	rows, err := r.queries.CreateAccount(ctx, db.CreateAccountParams{
-		OwnerID:  ownerID,
-		Currency: currency,
+		AccountName: strconv.Itoa(rand.IntN(900_000_000) + 100_000_000),
+		OwnerID:     ownerID,
+		Currency:    currency,
 	})
 
 	if err != nil {
+		var pgErr *pgconn.PgError
+
+		if errors.As(err, &pgErr) {
+			if pgErr.Code == "23505" &&
+				pgErr.ConstraintName == "accounts_owner_id_currency_key" {
+				return db.Account{}, domain.ErrAccountAlreadyExists
+			}
+		}
+
 		return db.Account{}, err
 	}
 

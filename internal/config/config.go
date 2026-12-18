@@ -12,6 +12,7 @@ type Config struct {
 	JWTSecret     string
 	DatabaseURL   string
 	SecureCookies bool
+	RabbitMQUrl   string
 }
 
 func Load() *Config {
@@ -24,5 +25,6 @@ func Load() *Config {
 		JWTSecret:     os.Getenv("JWT_SECRET"),
 		SecureCookies: os.Getenv("SECURE_COOKIES") == "true",
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
+		RabbitMQUrl:   os.Getenv("RABBITMQ_CONNECTION_URL"),
 	}
 }

@@ -144,7 +144,7 @@ func (h *Handler) setTokenCookie(w http.ResponseWriter, name, value string, ttl 
 	http.SetCookie(w, &http.Cookie{
 		Name:     name,
 		Value:    value,
-		Path:     "/api/v1/auth",
+		Path:     "/api/v1",
 		HttpOnly: true,
 		Secure:   h.secureCookies,
 		SameSite: http.SameSiteStrictMode,
